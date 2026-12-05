@@ -1,0 +1,21 @@
+# Inter-arm collision monitor for the dual OMX follower (omx_dual_collision_monitor).
+# Capsules approximate each OMX-F arm; they are defined in the arm's link frames (without the
+# left_/right_ prefix) as "name link x1 y1 z1 x2 y2 z2 radius" in metres, sized from the
+# follower meshes with some extra room. Clearance = segment distance - both radii.
+# The flag is raised below `margin` and released above `margin + hysteresis`.
+/**/collision_monitor:
+  ros__parameters:
+    margin: 0.02
+    hysteresis: 0.02
+    command_joint_states_topic: /leader/joint_states
+    state_joint_states_topic: /follower/joint_states
+    collision_topic: /collision_flag
+    publish_period: 0.1
+    capsules:
+      - "base link0 0 0 0.03 0 0 0.03 0.08"
+      - "turret link1 0 0 0.016 0 0 0.075 0.022"
+      - "upper_arm link2 0 0 0 0.0415 0 0.11315 0.03"
+      - "forearm link3 0 0 0 0.162 0 0 0.03"
+      - "wrist link4 0 0 0 0.0287 0 0 0.026"
+      - "gripper link5 0 0 0 0.09193 -0.0016 0 0.035"
+      - "gripper_top link5 0.03 0 0 0.03 0 0.05 0.02"

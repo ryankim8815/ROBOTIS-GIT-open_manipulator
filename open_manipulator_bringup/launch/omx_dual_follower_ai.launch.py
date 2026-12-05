@@ -43,7 +43,7 @@ CONTROLLER_MANAGER = f'/{NAMESPACE}/controller_manager'
 def launch_setup(context):
     arg = {name: LaunchConfiguration(name).perform(context) for name in (
         'left_port', 'right_port', 'use_mock_hardware', 'mock_sensor_commands',
-        'arm_spacing', 'mounting_file', 'init_position', 'start_rviz')}
+        'arm_spacing', 'mounting_file', 'init_position', 'start_rviz', 'use_collision_monitor')}
     use_mock_hardware = str_to_bool(arg['use_mock_hardware'])
     check_ports('omx_dual_follower', arg['left_port'], arg['right_port'], use_mock_hardware)
     arg['arm_spacing'] = resolve_arm_spacing('omx_dual_follower', arg['arm_spacing'])
@@ -115,6 +115,21 @@ def launch_setup(context):
         *arm_controller_spawners.values(),
     ]
 
+    if str_to_bool(arg['use_collision_monitor']):
+        # Stops the leader broadcasters (/collision_flag) before the arms get too close.
+        actions.append(Node(
+            package='open_manipulator_bringup',
+            executable='omx_dual_collision_monitor',
+            name='collision_monitor',
+            namespace=NAMESPACE,
+            parameters=[
+                {'robot_description': description},
+                os.path.join(bringup_share, 'config', 'omx_dual_follower_ai',
+                             'collision_monitor.yaml'),
+            ],
+            output='both',
+        ))
+
     if str_to_bool(arg['init_position']):
         executors = init_position_nodes(NAMESPACE)
         actions += [
@@ -138,5 +153,8 @@ def generate_launch_description():
         DeclareLaunchArgument(
             'init_position', default_value='false',
             description='Move both arms to the initial pose after the controllers start'),
+        DeclareLaunchArgument(
+            'use_collision_monitor', default_value='true',
+            description='Stop leader commands when the two arms get too close'),
         OpaqueFunction(function=launch_setup),
     ])

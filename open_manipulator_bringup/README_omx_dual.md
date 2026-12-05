@@ -55,6 +55,7 @@ ros2 launch open_manipulator_bringup omx_dual_follower_ai.launch.py \
 | `arm_spacing` | `$OMX_DUAL_ARM_SPACING`, else `0.368` | Distance in metres between the two `link0` origins |
 | `mounting_file` | `''` | YAML with per-arm poses; overrides `arm_spacing` |
 | `init_position` | `false` | Follower only: move both arms to the initial pose |
+| `use_collision_monitor` | `true` | Follower only: run the inter-arm collision monitor |
 | `start_rviz` | `false` | Show the model in RViz |
 
 `omx_dual_ai.launch.py` takes `follower_left_port`, `follower_right_port`,
@@ -94,10 +95,34 @@ The leader broadcasters use `use_local_topics: true`; without it both would publ
 on `/leader/joint_trajectory`. As in `omx_l_leader_ai.launch.py`, the gravity
 compensation controllers are defined in the config but not spawned.
 
+## Inter-arm collision monitor
+
+Each arm can reach past the middle between the two bases, so the followers can hit each
+other. `omx_dual_follower_ai.launch.py` starts `/follower/collision_monitor`
+(`omx_dual_collision_monitor`) unless `use_collision_monitor:=false`:
+
+- It applies the leader joint states (the commands the followers will track; the joint
+  names match) to the follower description, so it uses the real arm placement.
+- Each arm is approximated by capsules defined in
+  `config/omx_dual_follower_ai/collision_monitor.yaml`; the clearance is the smallest
+  distance between a left and a right capsule.
+- Below `margin` (0.02 m) it publishes `true` on `/collision_flag`. The leader
+  `joint_trajectory_command_broadcaster`s then stop publishing and the followers hold
+  their last pose. Move the leaders apart; the flag is released above
+  `margin + hysteresis` (0.04 m).
+- `~/command_clearance` and `~/state_clearance` (std_msgs/Float64) report the clearance of
+  the commanded and the measured follower pose.
+
+Limits: it does not check self-collision of one arm or contact with the table or objects,
+and it only stops leader teleoperation. Commands that do not come from the leader
+broadcasters (for example a policy publishing on `/leader/<side>/joint_trajectory`) are
+not stopped. The arm placement must match the real setup (`arm_spacing` /
+`mounting_file`); a spacing larger than the real one delays detection.
+
 ## Notes
 
 - Hardware endpoints are separated per arm:
   `/follower/{left,right}/dynamixel_hardware_interface/*` and `/leader/{left,right}/omx_l/*`.
-- There is no collision checking between the two arms. Start at low speed with a
+- The collision monitor is a safety aid, not a guarantee. Start at low speed with a
   clear workspace and keep the followers' 12 V supplies within reach.
 - Simulation (Gazebo) is not supported for the dual model yet.
