@@ -1,0 +1,65 @@
+<?xml version="1.0"?>
+<!--
+  Two OMX-F followers in one robot description.
+  Links, joints and ros2_control resources use left_ / right_ prefixes under a shared world frame.
+  Placement: see omx_dual_placement.xacro (arm_spacing or mounting_file).
+  Each arm keeps motor IDs 11..16 on its own TTL bus (one OpenRB-150 per arm).
+-->
+<robot name="omx_dual_follower" xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <!-- use_sim is read by omx_f_system; simulation is not supported for the dual model yet. -->
+  <xacro:arg name="use_sim" default="false" />
+  <xacro:arg name="use_mock_hardware" default="false" />
+  <xacro:arg name="mock_sensor_commands" default="false" />
+  <xacro:arg name="left_port" default="" />
+  <xacro:arg name="right_port" default="" />
+  <xacro:arg name="arm_spacing" default="0.368" />
+  <xacro:arg name="mounting_file" default="" />
+
+  <xacro:include filename="$(find open_manipulator_description)/urdf/omx_f/omx_f_arm.urdf.xacro" />
+  <xacro:include filename="$(find open_manipulator_description)/ros2_control/omx_f.ros2_control.xacro" />
+  <xacro:include filename="$(find open_manipulator_description)/urdf/omx_dual/omx_dual_placement.xacro" />
+
+  <material name="red">
+    <color rgba="1.0 0.0 0.0 1" />
+  </material>
+
+  <link name="world" />
+
+  <xacro:macro name="omx_dual_follower_arm" params="side hw_name xyz rpy port">
+    <xacro:omx_f prefix="${side}_" />
+
+    <joint name="${side}_mount_joint" type="fixed">
+      <parent link="world" />
+      <child link="${side}_link0" />
+      <origin xyz="${xyz}" rpy="${rpy}" />
+    </joint>
+
+    <joint name="${side}_end_effector_joint" type="fixed">
+      <parent link="${side}_link5" />
+      <child link="${side}_end_effector_link" />
+      <origin xyz="0.09193 -0.0016 0" rpy="0 0 0" />
+    </joint>
+
+    <link name="${side}_end_effector_link">
+      <visual>
+        <origin xyz="0 0 0" rpy="0 0 0" />
+        <geometry>
+          <box size="0.01 0.01 0.01" />
+        </geometry>
+        <material name="red" />
+      </visual>
+    </link>
+
+    <xacro:omx_f_system
+      name="${hw_name}" prefix="${side}_"
+      resource_prefix="${side}_" hardware_namespace="/follower/${side}/"
+      use_mock_hardware="$(arg use_mock_hardware)"
+      mock_sensor_commands="$(arg mock_sensor_commands)"
+      port_name="${port}" />
+  </xacro:macro>
+
+  <xacro:omx_dual_follower_arm side="left" hw_name="LeftOMXF"
+    xyz="${omx_dual_left_xyz}" rpy="${omx_dual_left_rpy}" port="$(arg left_port)" />
+  <xacro:omx_dual_follower_arm side="right" hw_name="RightOMXF"
+    xyz="${omx_dual_right_xyz}" rpy="${omx_dual_right_rpy}" port="$(arg right_port)" />
+</robot>

@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<!--
+  Arm placement for the dual OMX models.
+
+  Defines omx_dual_{left,right}_{xyz,rpy} as URDF origin strings, from either:
+    * mounting_file (non-empty): YAML with per-arm poses, e.g.
+        left:  {xyz: [0.0,  0.184, 0.0], rpy: [0.0, 0.0, 0.0]}
+        right: {xyz: [0.0, -0.184, 0.0], rpy: [0.0, 0.0, 0.0]}
+    * arm_spacing (default): distance in metres between the two link0 origins.
+      Both arms face +X at the same height, placed at y = +/- arm_spacing / 2.
+  mounting_file takes precedence over arm_spacing.
+
+  The including file must declare the xacro args arm_spacing and mounting_file.
+-->
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+  <xacro:property name="_omx_dual_mounting_file" value="$(arg mounting_file)" />
+
+  <xacro:if value="${_omx_dual_mounting_file == ''}">
+    <xacro:property name="_omx_dual_spacing" value="${float(xacro.arg('arm_spacing'))}" />
+    <xacro:property name="_omx_dual_left" value="${dict(xyz=[0.0, _omx_dual_spacing / 2.0, 0.0], rpy=[0.0, 0.0, 0.0])}" />
+    <xacro:property name="_omx_dual_right" value="${dict(xyz=[0.0, -_omx_dual_spacing / 2.0, 0.0], rpy=[0.0, 0.0, 0.0])}" />
+  </xacro:if>
+  <xacro:unless value="${_omx_dual_mounting_file == ''}">
+    <xacro:property name="_omx_dual_mounting" value="${xacro.load_yaml(_omx_dual_mounting_file)}" />
+    <xacro:property name="_omx_dual_left" value="${_omx_dual_mounting['left']}" />
+    <xacro:property name="_omx_dual_right" value="${_omx_dual_mounting['right']}" />
+  </xacro:unless>
+
+  <xacro:property name="omx_dual_left_xyz" value="${' '.join(str(float(v)) for v in _omx_dual_left['xyz'])}" />
+  <xacro:property name="omx_dual_left_rpy" value="${' '.join(str(float(v)) for v in _omx_dual_left['rpy'])}" />
+  <xacro:property name="omx_dual_right_xyz" value="${' '.join(str(float(v)) for v in _omx_dual_right['xyz'])}" />
+  <xacro:property name="omx_dual_right_rpy" value="${' '.join(str(float(v)) for v in _omx_dual_right['rpy'])}" />
+</robot>
