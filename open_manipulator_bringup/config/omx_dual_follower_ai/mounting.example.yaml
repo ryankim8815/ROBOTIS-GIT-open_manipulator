@@ -1,0 +1,5 @@
+# Example per-arm placement for the dual OMX models (pass as mounting_file:=<path>).
+# Poses are the link0 origin of each arm in the shared world frame: xyz in metres, rpy in radians.
+# This example matches the default arm_spacing of 0.368 m (both arms facing +X at the same height).
+left:  {xyz: [0.0,  0.184, 0.0], rpy: [0.0, 0.0, 0.0]}
+right: {xyz: [0.0, -0.184, 0.0], rpy: [0.0, 0.0, 0.0]}

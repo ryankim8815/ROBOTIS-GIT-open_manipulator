@@ -1,0 +1,163 @@
+# Dual OMX-L leader (left_ / right_ arms in one controller_manager under /leader).
+# Generated from config/omx_l_leader_ai/hardware_controller_manager.yaml: every single-arm
+# controller is duplicated per side with prefixed joint names and identical tuning values.
+# Gravity compensation controllers are defined but, like omx_l_leader_ai.launch.py,
+# omx_dual_leader_ai.launch.py does not spawn them.
+# Broadcasters use use_local_topics: true; the launch file remaps
+# ~/joint_trajectory to /leader/{left,right}/joint_trajectory.
+/**:
+  controller_manager:
+    ros__parameters:
+      update_rate: 100
+      joint_state_broadcaster:
+        type: joint_state_broadcaster/JointStateBroadcaster
+      left_gravity_compensation_controller:
+        type: gravity_compensation_controller/GravityCompensationController
+      left_trigger_position_controller:
+        type: position_controllers/JointGroupPositionController
+      left_joint_trajectory_command_broadcaster:
+        type: joint_trajectory_command_broadcaster/JointTrajectoryCommandBroadcaster
+      right_gravity_compensation_controller:
+        type: gravity_compensation_controller/GravityCompensationController
+      right_trigger_position_controller:
+        type: position_controllers/JointGroupPositionController
+      right_joint_trajectory_command_broadcaster:
+        type: joint_trajectory_command_broadcaster/JointTrajectoryCommandBroadcaster
+  left_gravity_compensation_controller:
+    ros__parameters:
+      joints:
+      - left_joint1
+      - left_joint2
+      - left_joint3
+      - left_joint4
+      - left_joint5
+      command_interfaces:
+      - effort
+      state_interfaces:
+      - position
+      - velocity
+      kinetic_friction_scalars:
+      - 0.0005
+      - 0.15
+      - 0.15
+      - 0.15
+      - 0.15
+      torque_scaling_factors:
+      - 200.0
+      - 350.0
+      - 300.0
+      - 300.0
+      - 300.0
+      input_velocity_scaling_factors:
+      - 1.0
+      - 0.1
+      - 0.1
+      - 0.1
+      - 0.1
+      input_acceleration_scaling_factors:
+      - 0.2
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      friction_compensation_velocity_thresholds:
+      - 100.0
+      - 3.5
+      - 3.5
+      - 3.5
+      - 3.5
+      - 3.5
+  left_trigger_position_controller:
+    ros__parameters:
+      joints:
+      - left_gripper_joint_1
+  left_joint_trajectory_command_broadcaster:
+    ros__parameters:
+      joints:
+      - left_joint1
+      - left_joint2
+      - left_joint3
+      - left_joint4
+      - left_joint5
+      - left_gripper_joint_1
+      interfaces:
+      - position
+      reverse_joints:
+      - left_gripper_joint_1
+      offsets:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      use_local_topics: true
+  right_gravity_compensation_controller:
+    ros__parameters:
+      joints:
+      - right_joint1
+      - right_joint2
+      - right_joint3
+      - right_joint4
+      - right_joint5
+      command_interfaces:
+      - effort
+      state_interfaces:
+      - position
+      - velocity
+      kinetic_friction_scalars:
+      - 0.0005
+      - 0.15
+      - 0.15
+      - 0.15
+      - 0.15
+      torque_scaling_factors:
+      - 200.0
+      - 350.0
+      - 300.0
+      - 300.0
+      - 300.0
+      input_velocity_scaling_factors:
+      - 1.0
+      - 0.1
+      - 0.1
+      - 0.1
+      - 0.1
+      input_acceleration_scaling_factors:
+      - 0.2
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      friction_compensation_velocity_thresholds:
+      - 100.0
+      - 3.5
+      - 3.5
+      - 3.5
+      - 3.5
+      - 3.5
+  right_trigger_position_controller:
+    ros__parameters:
+      joints:
+      - right_gripper_joint_1
+  right_joint_trajectory_command_broadcaster:
+    ros__parameters:
+      joints:
+      - right_joint1
+      - right_joint2
+      - right_joint3
+      - right_joint4
+      - right_joint5
+      - right_gripper_joint_1
+      interfaces:
+      - position
+      reverse_joints:
+      - right_gripper_joint_1
+      offsets:
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      - 0.0
+      use_local_topics: true
