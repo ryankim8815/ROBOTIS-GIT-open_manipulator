@@ -101,6 +101,7 @@ class JointTrajectoryExecutor(Node):
         self.reached_target = False
         self.num_points = 100  # Number of points for smooth trajectory
         self.goal_handle = None
+        self.goal_pending = False  # a goal was sent and its response has not arrived yet
         self.last_status_time = 0.0
         self.status_interval = 1.0  # Log status every second
         self.current_step = 0
@@ -125,8 +126,16 @@ class JointTrajectoryExecutor(Node):
         feedback = feedback_msg.feedback
         self.get_logger().debug(f'Feedback: {feedback.actual.positions}')
 
-    def goal_response_callback(self, future):
+    def goal_response_callback(self, future, step=None):
+        self.goal_pending = False
         goal_handle = future.result()
+        if step is not None and step != self.current_step:
+            # The step was already reached before this response arrived; keeping this
+            # stale handle would block the goal of the current step.
+            self.get_logger().info(
+                f'Ignoring goal response for step {step} (step {self.current_step} is active)'
+            )
+            return
         if not goal_handle.accepted:
             self.get_logger().info('Goal rejected :(')
             return
@@ -144,7 +153,7 @@ class JointTrajectoryExecutor(Node):
             ]
 
             # Check if current step has reached its target
-            if self.goal_handle is None:
+            if self.goal_handle is None and not self.goal_pending:
                 if self.current_step < len(self.positions_list):
                     target_positions = self.get_step_target_positions()
                     self.get_logger().info(
@@ -162,11 +171,14 @@ class JointTrajectoryExecutor(Node):
                     goal_msg.goal_time_tolerance.nanosec = 0
 
                     self.get_logger().info('Sending goal...')
+                    self.goal_pending = True
                     self._send_goal_future = self.action_client.send_goal_async(
                         goal_msg, feedback_callback=self.feedback_callback
                     )
                     self._send_goal_future.add_done_callback(
-                        self.goal_response_callback
+                        lambda future, step=self.current_step: self.goal_response_callback(
+                            future, step
+                        )
                     )
                 else:
                     self.get_logger().info('All steps completed!')
