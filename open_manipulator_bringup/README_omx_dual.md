@@ -1,0 +1,103 @@
+# Dual OMX-AI (bimanual) bringup
+
+Two OMX-AI kits (two OMX-L leaders, two OMX-F followers) run as one bimanual robot:
+both followers share one `controller_manager` (100 Hz) and one robot description,
+and both leaders share another. Joint, link and hardware resource names use the
+`left_` / `right_` prefixes.
+
+| Role | Launch | Namespace | Robot description | TF frames |
+| --- | --- | --- | --- | --- |
+| Followers (2x OMX-F) | `omx_dual_follower_ai.launch.py` | `/follower` | `urdf/omx_dual/omx_dual_follower.urdf.xacro` | `world`, `left_link0`, ... |
+| Leaders (2x OMX-L) | `omx_dual_leader_ai.launch.py` | `/leader` | `urdf/omx_dual/omx_dual_leader.urdf.xacro` | `leader/world`, `leader/left_link0`, ... |
+| Both, in order | `omx_dual_ai.launch.py` | both | both | both |
+
+`omx_dual_ai.launch.py` follows the sequence of `omx_ai.launch.py`: start the followers,
+move both follower arms to the initial pose, then start the leaders once both arms
+have reached it.
+
+## Ports
+
+Each arm has its own OpenRB-150 board and TTL bus, so the motor IDs stay as in the
+single-arm setup (followers 11 to 16, leaders 1 to 6). With real hardware every port
+is required; there are no device-specific defaults. Stable names are recommended,
+for example udev symlinks keyed by the board serial (`ATTRS{serial}`), or
+`/dev/serial/by-id/...`. The launch files refuse to start when a port is missing or
+when the left and right ports resolve to the same device.
+
+## Usage
+
+Mock hardware (no robot needed):
+
+```bash
+ros2 launch open_manipulator_bringup omx_dual_ai.launch.py use_mock_hardware:=true
+```
+
+Real hardware:
+
+```bash
+ros2 launch open_manipulator_bringup omx_dual_ai.launch.py \
+  follower_left_port:=/dev/omx_follower_left follower_right_port:=/dev/omx_follower_right \
+  leader_left_port:=/dev/omx_leader_left leader_right_port:=/dev/omx_leader_right
+```
+
+Each role can also be started on its own, for example the followers with RViz:
+
+```bash
+ros2 launch open_manipulator_bringup omx_dual_follower_ai.launch.py \
+  left_port:=/dev/omx_follower_left right_port:=/dev/omx_follower_right \
+  init_position:=true start_rviz:=true
+```
+
+| Argument | Default | Description |
+| --- | --- | --- |
+| `left_port`, `right_port` | `''` | Serial ports (required unless `use_mock_hardware:=true`) |
+| `use_mock_hardware` | `false` | Use `mock_components/GenericSystem` |
+| `arm_spacing` | `$OMX_DUAL_ARM_SPACING`, else `0.368` | Distance in metres between the two `link0` origins |
+| `mounting_file` | `''` | YAML with per-arm poses; overrides `arm_spacing` |
+| `init_position` | `false` | Follower only: move both arms to the initial pose |
+| `start_rviz` | `false` | Show the model in RViz |
+
+`omx_dual_ai.launch.py` takes `follower_left_port`, `follower_right_port`,
+`leader_left_port`, `leader_right_port`, `use_mock_hardware`, `arm_spacing`,
+`mounting_file` and `start_rviz`.
+
+## Arm placement
+
+By default both arms face +X at the same height, at y = +/- `arm_spacing` / 2.
+Measure the distance between the same point on both bases (for example, the left
+edge of each base) and pass it as `arm_spacing`, or set it once per machine with
+`export OMX_DUAL_ARM_SPACING=<metres>`. The value actually used is printed at
+startup.
+
+If the arms are at different heights or angles, use a mounting file instead (see
+`config/omx_dual_follower_ai/mounting.example.yaml`):
+
+```yaml
+left:  {xyz: [0.0,  0.184, 0.0], rpy: [0.0, 0.0, 0.0]}
+right: {xyz: [0.0, -0.184, 0.0], rpy: [0.0, 0.0, 0.0]}
+```
+
+Placement only affects TF, RViz and anything that uses Cartesian poses; joint-space
+teleoperation does not depend on it. Record it together with any dataset, because a
+bimanual policy depends on the real relative pose of the arms.
+
+## Topics
+
+| Topic | Publisher | Subscriber |
+| --- | --- | --- |
+| `/leader/left/joint_trajectory` | `/leader/left_joint_trajectory_command_broadcaster` | `/follower/left_arm_controller` |
+| `/leader/right/joint_trajectory` | `/leader/right_joint_trajectory_command_broadcaster` | `/follower/right_arm_controller` |
+| `/follower/joint_states` | `/follower/joint_state_broadcaster` (12 joints) | |
+| `/leader/joint_states` | `/leader/joint_state_broadcaster` (12 joints) | |
+
+The leader broadcasters use `use_local_topics: true`; without it both would publish
+on `/leader/joint_trajectory`. As in `omx_l_leader_ai.launch.py`, the gravity
+compensation controllers are defined in the config but not spawned.
+
+## Notes
+
+- Hardware endpoints are separated per arm:
+  `/follower/{left,right}/dynamixel_hardware_interface/*` and `/leader/{left,right}/omx_l/*`.
+- There is no collision checking between the two arms. Start at low speed with a
+  clear workspace and keep the followers' 12 V supplies within reach.
+- Simulation (Gazebo) is not supported for the dual model yet.
