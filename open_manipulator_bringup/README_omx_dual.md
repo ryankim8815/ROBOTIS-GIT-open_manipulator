@@ -118,10 +118,12 @@ other. `omx_dual_follower_ai.launch.py` starts `/follower/collision_monitor`
 - Each arm is approximated by capsules defined in
   `config/omx_dual_follower_ai/collision_monitor.yaml`; the clearance is the smallest
   distance between a left and a right capsule.
-- Below `margin` (0.02 m) it publishes `true` on `/collision_flag`. The leader
+- Below `margin` (0.06 m) it publishes `true` on `/collision_flag`. The leader
   `joint_trajectory_command_broadcaster`s then stop publishing and the followers hold
   their last pose. Move the leaders apart; the flag is released above
-  `margin + hysteresis` (0.04 m).
+  `margin + hysteresis` (0.08 m). On the reference setup the followers stopped 0.058 m
+  apart without contact. For tasks where the grippers must come closer (for example a
+  handover), lower `margin` in the YAML and verify the stop distance at low speed first.
 - `~/command_clearance` and `~/state_clearance` (std_msgs/Float64) report the clearance of
   the commanded and the measured follower pose.
 

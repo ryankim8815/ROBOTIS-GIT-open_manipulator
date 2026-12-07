@@ -41,7 +41,7 @@ class DualArmCollisionMonitor(Node):
         super().__init__('collision_monitor')
         self.declare_parameter('robot_description', '')
         self.declare_parameter('capsules', [''])
-        self.declare_parameter('margin', 0.02)
+        self.declare_parameter('margin', 0.06)
         self.declare_parameter('hysteresis', 0.02)
         self.declare_parameter('command_joint_states_topic', '/leader/joint_states')
         self.declare_parameter('state_joint_states_topic', '/follower/joint_states')

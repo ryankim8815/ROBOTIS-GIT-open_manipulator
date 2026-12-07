@@ -3,9 +3,11 @@
 # left_/right_ prefix) as "name link x1 y1 z1 x2 y2 z2 radius" in metres, sized from the
 # follower meshes with some extra room. Clearance = segment distance - both radii.
 # The flag is raised below `margin` and released above `margin + hysteresis`.
+# margin 0.06 m: on the reference setup the followers stopped 0.058 m apart (no contact).
+# Lower it only for tasks where the grippers must come close (for example a handover).
 /**/collision_monitor:
   ros__parameters:
-    margin: 0.02
+    margin: 0.06
     hysteresis: 0.02
     command_joint_states_topic: /leader/joint_states
     state_joint_states_topic: /follower/joint_states
