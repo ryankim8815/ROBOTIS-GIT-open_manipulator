@@ -75,7 +75,7 @@ def test_forward_kinematics_matches_description():
     gripper = {name: (p, q) for name, p, q, _ in caps['left']}['gripper']
     x = -0.01125 + 0.0415 + 0.162 + 0.0287 + 0.09193
     z = 0.034 + 0.0635 + 0.11315
-    assert gripper[1] == pytest.approx(np.array([x, 0.184 - 0.0016, z]), abs=1e-6)
+    assert gripper[1] == pytest.approx(np.array([x, 0.20 - 0.0016, z]), abs=1e-6)
 
 
 def test_required_joints_are_the_arm_joints():

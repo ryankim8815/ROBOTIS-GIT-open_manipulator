@@ -13,7 +13,7 @@
   <xacro:arg name="mock_sensor_commands" default="false" />
   <xacro:arg name="left_port" default="" />
   <xacro:arg name="right_port" default="" />
-  <xacro:arg name="arm_spacing" default="0.368" />
+  <xacro:arg name="arm_spacing" default="0.40" />
   <xacro:arg name="mounting_file" default="" />
 
   <xacro:include filename="$(find open_manipulator_description)/urdf/omx_l/omx_l_arm.urdf.xacro" />

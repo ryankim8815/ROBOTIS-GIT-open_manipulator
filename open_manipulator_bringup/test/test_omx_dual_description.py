@@ -92,10 +92,10 @@ def test_dual_mock_hardware(model):
 
 
 @pytest.mark.parametrize('mappings, expected_y', [
-    ({}, 0.184),
+    ({}, 0.20),
     ({'arm_spacing': 0.42}, 0.21),
-    ({'mounting_file': MOUNTING_EXAMPLE}, 0.184),
-    ({'mounting_file': MOUNTING_EXAMPLE, 'arm_spacing': 1.0}, 0.184),
+    ({'mounting_file': MOUNTING_EXAMPLE}, 0.20),
+    ({'mounting_file': MOUNTING_EXAMPLE, 'arm_spacing': 1.0}, 0.20),
 ])
 def test_dual_follower_placement(mappings, expected_y):
     xyz = mount_xyz(expand('omx_dual', 'omx_dual_follower.urdf.xacro', **mappings))

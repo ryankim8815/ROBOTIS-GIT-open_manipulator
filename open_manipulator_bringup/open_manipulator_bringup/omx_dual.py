@@ -26,7 +26,7 @@ import xacro
 
 SIDES = ('left', 'right')
 ARM_SPACING_ENV = 'OMX_DUAL_ARM_SPACING'
-DEFAULT_ARM_SPACING = '0.368'
+DEFAULT_ARM_SPACING = '0.40'
 
 
 def str_to_bool(value):

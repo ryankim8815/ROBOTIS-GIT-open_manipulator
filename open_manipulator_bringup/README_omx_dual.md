@@ -52,7 +52,7 @@ ros2 launch open_manipulator_bringup omx_dual_follower_ai.launch.py \
 | --- | --- | --- |
 | `left_port`, `right_port` | `''` | Serial ports (required unless `use_mock_hardware:=true`) |
 | `use_mock_hardware` | `false` | Use `mock_components/GenericSystem` |
-| `arm_spacing` | `$OMX_DUAL_ARM_SPACING`, else `0.368` | Distance in metres between the two `link0` origins |
+| `arm_spacing` | `$OMX_DUAL_ARM_SPACING`, else `0.40` | Distance in metres between the two `link0` origins |
 | `mounting_file` | `''` | YAML with per-arm poses; overrides `arm_spacing` |
 | `init_position` | `false` | Follower only: move both arms to the initial pose |
 | `use_collision_monitor` | `true` | Follower only: run the inter-arm collision monitor |
@@ -74,8 +74,8 @@ If the arms are at different heights or angles, use a mounting file instead (see
 `config/omx_dual_follower_ai/mounting.example.yaml`):
 
 ```yaml
-left:  {xyz: [0.0,  0.184, 0.0], rpy: [0.0, 0.0, 0.0]}
-right: {xyz: [0.0, -0.184, 0.0], rpy: [0.0, 0.0, 0.0]}
+left:  {xyz: [0.0,  0.20, 0.0], rpy: [0.0, 0.0, 0.0]}
+right: {xyz: [0.0, -0.20, 0.0], rpy: [0.0, 0.0, 0.0]}
 ```
 
 Placement only affects TF, RViz and anything that uses Cartesian poses; joint-space

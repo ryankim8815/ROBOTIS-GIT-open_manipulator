@@ -4,8 +4,8 @@
 
   Defines omx_dual_{left,right}_{xyz,rpy} as URDF origin strings, from either:
     * mounting_file (non-empty): YAML with per-arm poses, e.g.
-        left:  {xyz: [0.0,  0.184, 0.0], rpy: [0.0, 0.0, 0.0]}
-        right: {xyz: [0.0, -0.184, 0.0], rpy: [0.0, 0.0, 0.0]}
+        left:  {xyz: [0.0,  0.20, 0.0], rpy: [0.0, 0.0, 0.0]}
+        right: {xyz: [0.0, -0.20, 0.0], rpy: [0.0, 0.0, 0.0]}
     * arm_spacing (default): distance in metres between the two link0 origins.
       Both arms face +X at the same height, placed at y = +/- arm_spacing / 2.
   mounting_file takes precedence over arm_spacing.
