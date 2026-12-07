@@ -24,6 +24,18 @@ for example udev symlinks keyed by the board serial (`ATTRS{serial}`), or
 `/dev/serial/by-id/...`. The launch files refuse to start when a port is missing or
 when the left and right ports resolve to the same device.
 
+**Left and right are seen from behind the arms**, looking in the direction they face
+(+X): `left_` is the arm at +y. Seen from the front (facing the robots) this is the arm
+on your right. Mixing this up still gives working teleoperation, because each leader
+drives the follower on its own side, but the collision monitor then computes the wrong
+geometry and does not stop the arms.
+
+Check the assignment before relying on the collision monitor: with torque off, turn
+the `left_` follower's base (joint 1) by hand towards the other arm. Its joint 1
+position must **decrease** (negative rotation about +Z); for the `right_` follower it
+must **increase**. If it is the other way round, swap the left and right ports of both
+the followers and the leaders.
+
 ## Usage
 
 Mock hardware (no robot needed):
